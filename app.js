@@ -377,12 +377,22 @@ function addItemRow(item = {}) {
   row.querySelector(".item-type").focus();
 }
 
+function getNextCartonCode() {
+  const usedNumbers = cartons
+    .map((carton) => /^KOLI-(\d+)$/i.exec(String(carton.code).trim()))
+    .filter(Boolean)
+    .map((match) => Number(match[1]))
+    .filter((number) => Number.isFinite(number));
+  const nextNumber = usedNumbers.length ? Math.max(...usedNumbers) + 1 : 1;
+  return `KOLI-${String(nextNumber).padStart(3, "0")}`;
+}
+
 function openCartonDialog(cartonId = null) {
   editingId = cartonId;
   refs.itemRows.innerHTML = "";
   const carton = cartons.find((entry) => entry.id === cartonId);
   refs.dialogTitle.textContent = carton ? "Koliyi Düzenle" : "Yeni Koli";
-  $("#cartonCode").value = carton?.code || `KOLI-${String(cartons.length + 1).padStart(3, "0")}`;
+  $("#cartonCode").value = carton?.code || getNextCartonCode();
   $("#cartonLocation").value = carton?.location || "";
 
   if (carton?.items?.length) {
@@ -420,7 +430,7 @@ function submitCarton(event) {
     size: row.querySelector(".item-size").value,
     quantity: Math.max(1, Number(row.querySelector(".item-quantity").value) || 1),
     photo: row.dataset.photo || ""
-  })).filter((item) => item.type || item.color || item.brand || item.gender || item.size);
+  })).filter((item) => item.type || item.color || item.brand || item.gender || item.size || item.photo);
 
   rememberValues(items);
 
@@ -444,7 +454,7 @@ function submitCarton(event) {
     });
   }
 
-  saveCartons();
+  if (!saveCartons()) return;
   closeCartonsDialog();
   renderDashboard();
   renderCartons();
@@ -506,6 +516,27 @@ $("#clearSoldFilters").addEventListener("click", () => {
 });
 
 $("#menuButton").addEventListener("click", () => $(".sidebar").classList.toggle("open"));
+const sidebar = $(".sidebar");
+let sidebarTouchStartX = null;
+
+sidebar.addEventListener("touchstart", (event) => {
+  sidebarTouchStartX = event.changedTouches[0]?.clientX ?? null;
+}, { passive: true });
+
+sidebar.addEventListener("touchend", (event) => {
+  if (sidebarTouchStartX === null) return;
+  const endX = event.changedTouches[0]?.clientX ?? sidebarTouchStartX;
+  if (endX - sidebarTouchStartX < -45) {
+    sidebar.classList.remove("open");
+  }
+  sidebarTouchStartX = null;
+}, { passive: true });
+
+document.addEventListener("pointerdown", (event) => {
+  if (!sidebar.classList.contains("open")) return;
+  if (sidebar.contains(event.target) || event.target.closest("#menuButton")) return;
+  sidebar.classList.remove("open");
+});
 $("#openBackup").addEventListener("click", () => refs.backupDialog.showModal());
 $("#closeBackup").addEventListener("click", () => refs.backupDialog.close());
 $("#closePhotoDialog").addEventListener("click", () => refs.photoDialog.close());
