@@ -175,7 +175,7 @@ function renderDashboard() {
 function getCartonProducts(carton) {
   if (!carton.items.length) return `<div class="carton-products"><span class="carton-name" style="color:var(--muted)">Ürün bulunmuyor</span></div>`;
   return `<div class="carton-products">${carton.items.map((item, index) => `
-    <div class="product-line">
+    <div class="product-line read-only-product" title="Ürün bilgileri; düzenlemek için kalem düğmesini kullanın">
       <div>
         ${item.photo
           ? `<button class="product-name" type="button" data-photo-carton="${escapeHtml(carton.id)}" data-photo-index="${index}">
@@ -319,7 +319,7 @@ function renderCartons() {
 
 function addItemRow(item = {}) {
   const row = document.createElement("div");
-  row.className = "item-row";
+  row.className = Object.keys(item).length ? "item-row existing-item" : "item-row new-item";
   row.innerHTML = `
     <label>Ürün Cinsi
       <input class="item-type" maxlength="50" placeholder="Örn. Tişört" value="${escapeHtml(item.type || "")}" />
