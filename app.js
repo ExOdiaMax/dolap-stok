@@ -212,6 +212,7 @@ function markSold(cartonId, itemIndex, checkbox) {
   sales.unshift({
     id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
     soldAt: Date.now(),
+    cartonId: carton.id,
     cartonCode: carton.code,
     location: carton.location || "",
     cartonPhoto: carton.photo || "",
@@ -226,6 +227,42 @@ function markSold(cartonId, itemIndex, checkbox) {
   renderCartons();
   renderSold();
   showToast(`${quantity} adet ürün Satılanlar bölümüne gönderildi.`);
+}
+
+function restoreSale(saleId) {
+  const saleIndex = sales.findIndex((sale) => sale.id === saleId);
+  if (saleIndex < 0) return;
+  const sale = sales[saleIndex];
+
+  if (!confirm(`${sale.item?.type || "Ürün"} ürünü stoklara iade edilsin mi?`)) return;
+
+  let carton = cartons.find((entry) =>
+    entry.id === sale.cartonId || entry.code === sale.cartonCode
+  );
+
+  if (!carton) {
+    carton = {
+      id: sale.cartonId || (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`),
+      code: sale.cartonCode || getNextCartonCode(),
+      location: sale.location || "",
+      photo: sale.cartonPhoto || "",
+      items: [],
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+    cartons.push(carton);
+  }
+
+  carton.items.push({ ...sale.item });
+  carton.updatedAt = Date.now();
+  sales.splice(saleIndex, 1);
+
+  localStorage.setItem(SOLD_STORAGE_KEY, JSON.stringify(sales));
+  saveCartons();
+  renderDashboard();
+  renderCartons();
+  renderSold();
+  showToast("Ürün iade edilip koli stokuna geri döndü.");
 }
 
 function openPhotoDialog(cartonId, itemIndex) {
@@ -286,6 +323,7 @@ function renderSold() {
         <span>${escapeHtml(sale.cartonCode)}</span>
         <span>${escapeHtml(sale.location || "Konum belirtilmedi")}</span>
         <span>${escapeHtml(formatDate(sale.soldAt))}</span>
+        <button class="restore-button" type="button" data-restore-sale="${escapeHtml(sale.id)}">↶ İadeyi Geri Al</button>
       </div>
     </article>
   `).join("");
@@ -527,6 +565,7 @@ document.addEventListener("click", (event) => {
   const sellCheckbox = event.target.closest("[data-sell-carton]");
   const photoButton = event.target.closest("[data-photo-carton]");
   const cartonPhotoButton = event.target.closest("[data-carton-photo]");
+  const restoreButton = event.target.closest("[data-restore-sale]");
   if (editButton) openCartonDialog(editButton.dataset.edit);
   if (deleteButton) deleteCarton(deleteButton.dataset.delete);
   if (openButton) {
@@ -537,6 +576,9 @@ document.addEventListener("click", (event) => {
   }
   if (cartonPhotoButton) {
     openCartonPhotoDialog(cartonPhotoButton.dataset.cartonPhoto);
+  }
+  if (restoreButton) {
+    restoreSale(restoreButton.dataset.restoreSale);
   }
   if (sellCheckbox && sellCheckbox.checked) {
     markSold(sellCheckbox.dataset.sellCarton, Number(sellCheckbox.dataset.sellIndex), sellCheckbox);
