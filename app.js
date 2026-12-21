@@ -214,6 +214,7 @@ function markSold(cartonId, itemIndex, checkbox) {
     soldAt: Date.now(),
     cartonCode: carton.code,
     location: carton.location || "",
+    cartonPhoto: carton.photo || "",
     item: { ...item }
   });
   carton.items.splice(itemIndex, 1);
@@ -235,6 +236,15 @@ function openPhotoDialog(cartonId, itemIndex) {
   refs.photoDialogTitle.textContent = item.type || "Ürün";
   refs.photoDialogImage.src = item.photo;
   refs.photoDialogImage.alt = `${item.type || "Ürün"} fotoğrafı`;
+  refs.photoDialog.showModal();
+}
+
+function openCartonPhotoDialog(cartonId) {
+  const carton = cartons.find((entry) => entry.id === cartonId);
+  if (!carton?.photo) return;
+  refs.photoDialogTitle.textContent = `${carton.code} Koli`;
+  refs.photoDialogImage.src = carton.photo;
+  refs.photoDialogImage.alt = `${carton.code} koli fotoğrafı`;
   refs.photoDialog.showModal();
 }
 
@@ -303,7 +313,9 @@ function renderCartons() {
   refs.cartonList.innerHTML = filtered.map((carton) => `
     <article class="carton-card">
       <div class="carton-summary">
-        <span class="carton-number">${escapeHtml(carton.code.slice(0, 2).toUpperCase())}</span>
+        ${carton.photo
+          ? `<button class="carton-photo-button" type="button" data-carton-photo="${escapeHtml(carton.id)}" aria-label="${escapeHtml(carton.code)} koli fotoğrafı"><img src="${escapeHtml(carton.photo)}" alt="${escapeHtml(carton.code)} koli fotoğrafı" /></button>`
+          : `<span class="carton-number">${escapeHtml(carton.code.slice(0, 2).toUpperCase())}</span>`}
         <span class="carton-name"><strong>${escapeHtml(carton.code)}</strong><span>${getItemCount(carton)} adet ürün</span></span>
         <span class="carton-meta"><strong>Konum</strong>${escapeHtml(carton.location || "Belirtilmedi")}</span>
         <span class="carton-meta"><strong>Güncelleme</strong>${escapeHtml(formatDate(carton.updatedAt))}</span>
@@ -394,6 +406,11 @@ function openCartonDialog(cartonId = null) {
   refs.dialogTitle.textContent = carton ? "Koliyi Düzenle" : "Yeni Koli";
   $("#cartonCode").value = carton?.code || getNextCartonCode();
   $("#cartonLocation").value = carton?.location || "";
+  $("#cartonPhotoFile").value = "";
+  refs.cartonDialog.dataset.photo = carton?.photo || "";
+  $("#cartonPhotoPreview").innerHTML = carton?.photo
+    ? `<img src="${escapeHtml(carton.photo)}" alt="Koli fotoğrafı" />`
+    : `<span class="photo-placeholder" aria-hidden="true">＋</span>`;
 
   if (carton?.items?.length) {
     carton.items.forEach(addItemRow);
@@ -440,6 +457,7 @@ function submitCarton(event) {
       ...cartons[index],
       code,
       location: $("#cartonLocation").value.trim(),
+      photo: refs.cartonDialog.dataset.photo || "",
       items,
       updatedAt: Date.now()
     };
@@ -448,6 +466,7 @@ function submitCarton(event) {
       id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
       code,
       location: $("#cartonLocation").value.trim(),
+      photo: refs.cartonDialog.dataset.photo || "",
       items,
       createdAt: Date.now(),
       updatedAt: Date.now()
@@ -481,6 +500,18 @@ $("#newCartonTop").addEventListener("click", () => openCartonDialog());
 $("#closeDialog").addEventListener("click", closeCartonsDialog);
 $("#cancelDialog").addEventListener("click", closeCartonsDialog);
 $("#addItem").addEventListener("click", () => addItemRow());
+$("#cartonPhotoFile").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const photo = await compressImage(file);
+    refs.cartonDialog.dataset.photo = photo;
+    $("#cartonPhotoPreview").innerHTML = `<img src="${escapeHtml(photo)}" alt="Koli fotoğrafı" />`;
+    showToast("Koli fotoğrafı eklendi.");
+  } catch {
+    showToast("Koli fotoğrafı eklenemedi.");
+  }
+});
 refs.cartonForm.addEventListener("submit", submitCarton);
 refs.searchInput.addEventListener("input", renderCartons);
 $("#clearFilters").addEventListener("click", () => {
@@ -495,6 +526,7 @@ document.addEventListener("click", (event) => {
   const openButton = event.target.closest("[data-open-carton]");
   const sellCheckbox = event.target.closest("[data-sell-carton]");
   const photoButton = event.target.closest("[data-photo-carton]");
+  const cartonPhotoButton = event.target.closest("[data-carton-photo]");
   if (editButton) openCartonDialog(editButton.dataset.edit);
   if (deleteButton) deleteCarton(deleteButton.dataset.delete);
   if (openButton) {
@@ -502,6 +534,9 @@ document.addEventListener("click", (event) => {
   }
   if (photoButton) {
     openPhotoDialog(photoButton.dataset.photoCarton, photoButton.dataset.photoIndex);
+  }
+  if (cartonPhotoButton) {
+    openCartonPhotoDialog(cartonPhotoButton.dataset.cartonPhoto);
   }
   if (sellCheckbox && sellCheckbox.checked) {
     markSold(sellCheckbox.dataset.sellCarton, Number(sellCheckbox.dataset.sellIndex), sellCheckbox);

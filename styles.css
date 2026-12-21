@@ -241,6 +241,23 @@ button { cursor: pointer; }
   font-weight: 800;
 }
 
+.carton-photo-button {
+  width: 44px;
+  height: 44px;
+  display: block;
+  border: 0;
+  border-radius: 10px;
+  padding: 0;
+  overflow: hidden;
+  background: #edf0f5;
+  cursor: pointer;
+}
+.carton-photo-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .carton-name strong { display: block; margin-bottom: 5px; }
 .carton-name span, .carton-meta { color: var(--muted); font-size: 13px; }
 .carton-meta strong { display: block; color: var(--ink); margin-bottom: 4px; }
@@ -433,6 +450,27 @@ dialog form, #backupDialog { padding: 22px; }
   box-shadow: 0 0 0 3px rgba(61, 114, 215, .1);
 }
 
+.carton-photo-picker {
+  grid-column: 1 / 3;
+  cursor: pointer;
+}
+.carton-photo-picker input { display: none; }
+.carton-photo-preview {
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #b7c2d6;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f8f9fc;
+}
+.carton-photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .items-heading {
   display: flex;
   align-items: center;
@@ -553,6 +591,7 @@ dialog form, #backupDialog { padding: 22px; }
   .toolbar .secondary-button { align-self: flex-end; }
   .carton-summary { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 6px; padding: 8px; }
   .carton-number { width: 40px; height: 40px; }
+  .carton-photo-button { width: 40px; height: 40px; }
   .card-actions .icon-button { width: 36px; }
   .product-line { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px 8px; }
   .product-line > div, .product-line label { min-width: 0; }
@@ -562,6 +601,8 @@ dialog form, #backupDialog { padding: 22px; }
   .sold-main { grid-template-columns: 1fr 1fr; gap: 9px; padding: 12px; }
   .sold-meta { flex-wrap: wrap; gap: 6px 12px; padding-inline: 12px; }
   .form-grid { grid-template-columns: 1fr; }
+  .carton-photo-picker { grid-column: 1; }
+  .carton-photo-preview { width: 96px; height: 96px; }
   .item-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px 10px;

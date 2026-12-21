@@ -137,6 +137,13 @@
             <span>Konum</span>
             <input id="cartonLocation" maxlength="50" placeholder="Örn. Raf A3" />
           </label>
+          <label class="carton-photo-picker">
+            <span>Koli Fotoğrafı (isteğe bağlı)</span>
+            <span class="carton-photo-preview" id="cartonPhotoPreview">
+              <span class="photo-placeholder" aria-hidden="true">＋</span>
+            </span>
+            <input id="cartonPhotoFile" type="file" accept="image/*" capture="environment" />
+          </label>
         </div>
 
         <datalist id="colorSuggestions"></datalist>

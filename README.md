@@ -10,6 +10,7 @@ Telefon ve bilgisayardan kullanılabilen, her koliye numara atayarak kıyafet st
 - Ürünleri satıldı olarak işaretleyip koli stokundan düşürme
 - Satılanlar bölümünde satış geçmişini arama ve görüntüleme
 - İsteğe bağlı ürün fotoğrafı çekme veya galeriden ekleme
+- İsteğe bağlı koli fotoğrafı çekme, görüntüleme ve yedekleme
 - Koli, konum, renk, beden ve ürün adına göre arama
 - Genel bakış istatistikleri
 - Tarayıcı veritabanı (localStorage)
