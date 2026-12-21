@@ -33,4 +33,8 @@ Tarayıcıdan `http://localhost:8080` adresini açın.
 3. **Deploy from a branch** seçeneğini seçin.
 4. Branch olarak `main` ve klasör olarak `/ (root)` seçin.
 
+## Telefona Uygulama Olarak Yükleme
+
+Siteniz GitHub Pages üzerinde açık olduktan sonra Android Chrome'da menüyü açıp **Ana ekrana ekle** veya **Uygulamayı yükle** seçeneğini kullanın. Uygulama dikey ekrana göre açılır ve çevrimdışı temel dosyalar önbelleğe alınır.
+
 Veriler tarayıcının yerel depolamasında saklanır. Cihazlar arasında veri senkronizasyonu yapmaz; cihazlar arası geçişte **Yedekle** menüsünden yedek dosyasını indirip karşı tarayıcıya yükleyin.

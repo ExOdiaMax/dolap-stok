@@ -547,3 +547,9 @@ $("#importFile").addEventListener("change", async (event) => {
 rememberValues(cartons.flatMap((carton) => carton.items || []));
 renderDashboard();
 renderCartons();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
