@@ -176,9 +176,9 @@ function renderDashboard() {
   `).join("");
 }
 
-function getCartonProducts(carton) {
-  if (!carton.items.length) return `<div class="carton-products"><span class="carton-name" style="color:var(--muted)">Ürün bulunmuyor</span></div>`;
-  return `<div class="carton-products">${carton.items.map((item, index) => `
+function getCartonProducts(carton, visibleItems = carton.items.map((item, index) => ({ item, index }))) {
+  if (!visibleItems.length) return `<div class="carton-products"><span class="carton-name" style="color:var(--muted)">Ürün bulunmuyor</span></div>`;
+  return `<div class="carton-products">${visibleItems.map(({ item, index }) => `
     <div class="product-line read-only-product" title="Ürün bilgileri; düzenlemek için kalem düğmesini kullanın">
       <div>
         ${item.photo
@@ -336,29 +336,33 @@ function renderSold() {
 function renderCartons() {
   const query = refs.searchInput.value.trim().toLocaleLowerCase("tr-TR");
   const filtered = cartons
-    .filter((carton) => {
-      if (!query) return true;
-      const searchable = [
-        carton.code,
-        carton.location,
-        ...carton.items.flatMap((item) => [item.type, item.gender, item.brand, item.size, item.color])
-      ].join(" ").toLocaleLowerCase("tr-TR");
-      return searchable.includes(query);
+    .map((carton) => {
+      if (!query) return { carton, visibleItems: carton.items.map((item, index) => ({ item, index })) };
+
+      const cartonMatches = [carton.code, carton.location]
+        .join(" ").toLocaleLowerCase("tr-TR").includes(query);
+      const visibleItems = carton.items
+        .map((item, index) => ({ item, index }))
+        .filter(({ item }) => [item.type, item.gender, item.brand, item.size, item.color]
+          .join(" ").toLocaleLowerCase("tr-TR").includes(query));
+
+      return cartonMatches || visibleItems.length ? { carton, visibleItems: cartonMatches ? carton.items.map((item, index) => ({ item, index })) : visibleItems } : null;
     })
-    .sort((a, b) => b.updatedAt - a.updatedAt);
+    .filter(Boolean)
+    .sort((a, b) => b.carton.updatedAt - a.carton.updatedAt);
 
   if (!filtered.length) {
     refs.cartonList.innerHTML = `<div class="panel empty-state">${query ? "Aramanızla eşleşen koli bulunamadı." : "Henüz koli eklenmedi. Yeni koli oluşturarak başlayın."}</div>`;
     return;
   }
 
-  refs.cartonList.innerHTML = filtered.map((carton) => `
+  refs.cartonList.innerHTML = filtered.map(({ carton, visibleItems }) => `
     <article class="carton-card">
       <div class="carton-summary">
         ${carton.photo
           ? `<button class="carton-photo-button" type="button" data-carton-photo="${escapeHtml(carton.id)}" aria-label="${escapeHtml(carton.code)} koli fotoğrafı"><img src="${escapeHtml(carton.photo)}" alt="${escapeHtml(carton.code)} koli fotoğrafı" /></button>`
           : `<span class="carton-number">${escapeHtml(carton.code.slice(0, 2).toUpperCase())}</span>`}
-        <span class="carton-name"><strong>${escapeHtml(carton.code)}</strong><span>${getItemCount(carton)} adet ürün</span></span>
+        <span class="carton-name"><strong>${escapeHtml(carton.code)}</strong><span>${visibleItems.reduce((sum, entry) => sum + (Number(entry.item.quantity) || 0), 0)} adet ürün${query ? " eşleşti" : ""}</span></span>
         <span class="carton-meta"><strong>Konum</strong>${escapeHtml(carton.location || "Belirtilmedi")}</span>
         <span class="carton-meta"><strong>Güncelleme</strong>${escapeHtml(formatDate(carton.updatedAt))}</span>
         <span class="card-actions">
@@ -366,7 +370,7 @@ function renderCartons() {
           <button class="icon-button danger" type="button" data-delete="${escapeHtml(carton.id)}" aria-label="Sil">×</button>
         </span>
       </div>
-      ${getCartonProducts(carton)}
+      ${getCartonProducts(carton, visibleItems)}
     </article>
   `).join("");
 }
