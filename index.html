@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#17233c" />
+    <meta name="description" content="Koli ve kıyafet stok takip uygulaması" />
+    <title>Dolap Stok</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Dolap Stok ana sayfa">
+          <span class="brand-mark" aria-hidden="true">D</span>
+          <span>Dolap Stok</span>
+        </a>
+
+        <nav class="nav" aria-label="Ana menü">
+          <button class="nav-item active" type="button" data-view="dashboard">
+            <span aria-hidden="true">⌂</span>
+            <span>Genel Bakış</span>
+          </button>
+          <button class="nav-item" type="button" data-view="cartons">
+            <span aria-hidden="true">▣</span>
+            <span>Koliler</span>
+          </button>
+          <button class="nav-item" type="button" data-view="sold">
+            <span aria-hidden="true">✓</span>
+            <span>Satılanlar</span>
+          </button>
+        </nav>
+
+        <button class="nav-item backup-button" type="button" id="openBackup">
+          <span aria-hidden="true">⇩</span>
+          <span>Yedekle</span>
+        </button>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <button class="menu-button" id="menuButton" type="button" aria-label="Menüyü aç">☰</button>
+          <div>
+            <p class="eyebrow">Stok Yönetimi</p>
+            <h1 id="pageTitle">Genel Bakış</h1>
+          </div>
+          <button class="primary-button" type="button" id="newCartonTop">
+            <span aria-hidden="true">＋</span>
+            <span>Yeni Koli</span>
+          </button>
+        </header>
+
+        <section class="view active" id="dashboardView">
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-icon blue" aria-hidden="true">▣</div>
+              <div>
+                <p>Toplam Koli</p>
+                <strong id="totalCartons">0</strong>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon purple" aria-hidden="true">♙</div>
+              <div>
+                <p>Toplam Ürün</p>
+                <strong id="totalItems">0</strong>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon orange" aria-hidden="true">#</div>
+              <div>
+                <p>Kayıtlı Tip</p>
+                <strong id="totalTypes">0</strong>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Son Kullanılan Koliler</h2>
+                <p>Kayıtlarını hızlıca görüntüle</p>
+              </div>
+              <button class="text-button" type="button" data-view="cartons">Tümünü Gör →</button>
+            </div>
+            <div class="recent-list" id="recentCartons"></div>
+          </article>
+        </section>
+
+        <section class="view" id="cartonsView">
+          <div class="toolbar">
+            <label class="search-box">
+              <span aria-hidden="true">⌕</span>
+              <input id="searchInput" type="search" placeholder="Koli, konum, cinsiyet, ürün veya renk ara..." />
+            </label>
+            <button class="secondary-button" type="button" id="clearFilters">Temizle</button>
+          </div>
+
+          <div class="carton-list" id="cartonList"></div>
+        </section>
+
+        <section class="view" id="soldView">
+          <div class="toolbar">
+            <label class="search-box">
+              <span aria-hidden="true">⌕</span>
+              <input id="soldSearchInput" type="search" placeholder="Satılan ürün, marka, renk veya koli ara..." />
+            </label>
+            <button class="secondary-button" type="button" id="clearSoldFilters">Temizle</button>
+          </div>
+          <div class="sold-list" id="soldList"></div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="cartonDialog">
+      <form method="dialog" id="cartonForm">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">Koli bilgileri</p>
+            <h2 id="dialogTitle">Yeni Koli</h2>
+          </div>
+          <button class="icon-button" type="button" id="closeDialog" aria-label="Kapat">×</button>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            <span>Koli Numarası *</span>
+            <input id="cartonCode" required maxlength="30" placeholder="Örn. KOLI-001" />
+          </label>
+          <label>
+            <span>Konum</span>
+            <input id="cartonLocation" maxlength="50" placeholder="Örn. Raf A3" />
+          </label>
+        </div>
+
+        <datalist id="colorSuggestions"></datalist>
+        <datalist id="brandSuggestions"></datalist>
+
+        <div class="items-heading">
+          <h3>İçindeki Ürünler</h3>
+          <button class="secondary-button small" type="button" id="addItem">＋ Ürün Ekle</button>
+        </div>
+        <div class="item-table" id="itemRows"></div>
+
+        <div class="dialog-actions">
+          <button class="secondary-button" type="button" id="cancelDialog">Vazgeç</button>
+          <button class="primary-button" type="submit" id="saveCarton">Kaydet</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="backupDialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">Veri Yönetimi</p>
+          <h2>Yedekle ve Geri Yükle</h2>
+        </div>
+        <button class="icon-button" type="button" id="closeBackup" aria-label="Kapat">×</button>
+      </div>
+      <p class="dialog-copy">Verileri telefonda veya bilgisayarda güvenli tutmak için dışa aktarın.</p>
+      <button class="primary-button full" type="button" id="exportData">Verileri İndir</button>
+      <label class="import-button full">
+        Yedek Dosyasını Yükle
+        <input type="file" id="importFile" accept=".json,application/json" />
+      </label>
+    </dialog>
+
+    <dialog id="photoDialog">
+      <div class="photo-dialog-heading">
+        <div>
+          <p class="eyebrow">Ürün Fotoğrafı</p>
+          <h2 id="photoDialogTitle">Ürün</h2>
+        </div>
+        <button class="icon-button" type="button" id="closePhotoDialog" aria-label="Kapat">×</button>
+      </div>
+      <img id="photoDialogImage" src="" alt="Ürün fotoğrafı" />
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
