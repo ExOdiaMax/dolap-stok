@@ -20,6 +20,7 @@ const refs = {
   soldList: $("#soldList"),
   cartonDialog: $("#cartonDialog"),
   backupDialog: $("#backupDialog"),
+  cartonDetailDialog: $("#cartonDetailDialog"),
   cartonForm: $("#cartonForm"),
   itemRows: $("#itemRows"),
   dialogTitle: $("#dialogTitle"),
@@ -369,7 +370,8 @@ function renderCartons() {
 
 function addItemRow(item = {}) {
   const row = document.createElement("div");
-  row.className = Object.keys(item).length ? "item-row existing-item" : "item-row new-item";
+  const isExisting = Object.keys(item).length > 0;
+  row.className = isExisting ? "item-row existing-item" : "item-row new-item";
   row.innerHTML = `
     <label>Ürün Cinsi
       <input class="item-type" maxlength="50" placeholder="Örn. Tişört" value="${escapeHtml(item.type || "")}" />
@@ -404,11 +406,33 @@ function addItemRow(item = {}) {
       </span>
       <input class="item-photo-file" type="file" accept="image/*" capture="environment" />
     </label>
-    <button class="icon-button danger remove-item" type="button" aria-label="Ürünü kaldır">×</button>
+    <div class="item-row-actions">
+      ${isExisting ? `<button class="icon-button edit-item" type="button" aria-label="Ürünü düzelt" title="Ürünü düzelt">✎</button>` : ""}
+      <button class="icon-button danger remove-item" type="button" aria-label="Ürünü kaldır" title="Ürünü kaldır">×</button>
+    </div>
   `;
   if (item.photo) row.dataset.photo = item.photo;
   refs.itemRows.appendChild(row);
   const photoInput = row.querySelector(".item-photo-file");
+  const editableFields = [...row.querySelectorAll("input, select")];
+
+  if (isExisting) {
+    editableFields.forEach((field) => {
+      field.disabled = true;
+    });
+    row.classList.add("locked-item");
+
+    row.querySelector(".edit-item").addEventListener("click", () => {
+      const isLocked = row.classList.contains("locked-item");
+      editableFields.forEach((field) => {
+        field.disabled = isLocked ? false : true;
+      });
+      row.classList.toggle("locked-item", !isLocked);
+      row.querySelector(".edit-item").classList.toggle("active", isLocked);
+      if (isLocked) row.querySelector(".item-type").focus();
+    });
+  }
+
   photoInput.addEventListener("change", async () => {
     const file = photoInput.files[0];
     if (!file) return;
@@ -457,6 +481,33 @@ function openCartonDialog(cartonId = null) {
   }
   refs.cartonDialog.showModal();
   $("#cartonCode").select();
+}
+
+function openCartonDetailDialog(cartonId) {
+  const carton = cartons.find((entry) => entry.id === cartonId);
+  if (!carton) return;
+
+  refs.cartonDetailDialog.dataset.cartonId = carton.id;
+  $("#detailCartonCode").textContent = carton.code;
+  $("#detailCartonLocation").textContent = carton.location || "Belirtilmedi";
+  $("#detailCartonCount").textContent = `${getItemCount(carton)} adet`;
+  $("#detailCartonPhoto").innerHTML = carton.photo
+    ? `<button type="button" class="detail-photo-button" data-detail-photo="${escapeHtml(carton.id)}"><img src="${escapeHtml(carton.photo)}" alt="${escapeHtml(carton.code)} koli fotoğrafı" /></button>`
+    : "";
+
+  $("#detailProducts").innerHTML = carton.items.length
+    ? carton.items.map((item) => `
+      <article class="detail-product">
+        ${item.photo ? `<img src="${escapeHtml(item.photo)}" alt="${escapeHtml(item.type || "Ürün")}" />` : `<div class="detail-product-placeholder" aria-hidden="true">D</div>`}
+        <div class="detail-product-info">
+          <strong>${escapeHtml(item.type || "Ürün tipi belirtilmedi")}</strong>
+          <span>${escapeHtml(item.gender || "-")} · ${escapeHtml(item.brand || "-")} · ${escapeHtml(item.size || "-")} · ${escapeHtml(item.color || "-")} · ${Number(item.quantity) || 0} adet</span>
+        </div>
+      </article>
+    `).join("")
+    : `<div class="empty-state detail-empty">Bu kolide henüz ürün bulunmuyor.</div>`;
+
+  refs.cartonDetailDialog.showModal();
 }
 
 function closeCartonsDialog() {
@@ -566,10 +617,11 @@ document.addEventListener("click", (event) => {
   const photoButton = event.target.closest("[data-photo-carton]");
   const cartonPhotoButton = event.target.closest("[data-carton-photo]");
   const restoreButton = event.target.closest("[data-restore-sale]");
+  const detailPhotoButton = event.target.closest("[data-detail-photo]");
   if (editButton) openCartonDialog(editButton.dataset.edit);
   if (deleteButton) deleteCarton(deleteButton.dataset.delete);
   if (openButton) {
-    openCartonDialog(openButton.dataset.openCarton);
+    openCartonDetailDialog(openButton.dataset.openCarton);
   }
   if (photoButton) {
     openPhotoDialog(photoButton.dataset.photoCarton, photoButton.dataset.photoIndex);
@@ -579,6 +631,9 @@ document.addEventListener("click", (event) => {
   }
   if (restoreButton) {
     restoreSale(restoreButton.dataset.restoreSale);
+  }
+  if (detailPhotoButton) {
+    openCartonPhotoDialog(detailPhotoButton.dataset.detailPhoto);
   }
   if (sellCheckbox && sellCheckbox.checked) {
     markSold(sellCheckbox.dataset.sellCarton, Number(sellCheckbox.dataset.sellIndex), sellCheckbox);
@@ -617,6 +672,12 @@ document.addEventListener("pointerdown", (event) => {
 $("#openBackup").addEventListener("click", () => refs.backupDialog.showModal());
 $("#closeBackup").addEventListener("click", () => refs.backupDialog.close());
 $("#closePhotoDialog").addEventListener("click", () => refs.photoDialog.close());
+$("#closeCartonDetail").addEventListener("click", () => refs.cartonDetailDialog.close());
+$("#editCartonDetail").addEventListener("click", () => {
+  const cartonId = refs.cartonDetailDialog.dataset.cartonId;
+  refs.cartonDetailDialog.close();
+  openCartonDialog(cartonId);
+});
 
 $("#exportData").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify({ version: 1, exportedAt: Date.now(), cartons, sales }, null, 2)], { type: "application/json" });
