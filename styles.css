@@ -423,6 +423,41 @@ dialog form, #backupDialog { padding: 22px; }
   background: #f4f6fa;
 }
 
+#photoSourceDialog {
+  width: min(420px, calc(100% - 28px));
+  padding: 18px;
+}
+.photo-source-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.photo-source-heading h2 {
+  margin: 4px 0 0;
+  font-size: 18px;
+}
+.photo-source-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.source-button {
+  min-height: 92px;
+  display: grid;
+  place-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 24px;
+  font-weight: 750;
+}
+.source-button span {
+  font-size: 13px;
+}
+
 .detail-heading-actions {
   display: flex;
   gap: 8px;
@@ -556,6 +591,13 @@ dialog form, #backupDialog { padding: 22px; }
   cursor: pointer;
 }
 .carton-photo-picker input { display: none; }
+.carton-photo-preview-button {
+  display: block;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
 .carton-photo-preview {
   width: 112px;
   height: 112px;

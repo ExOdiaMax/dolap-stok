@@ -137,13 +137,15 @@
             <span>Konum</span>
             <input id="cartonLocation" maxlength="50" placeholder="Örn. Raf A3" />
           </label>
-          <label class="carton-photo-picker">
+          <div class="carton-photo-picker">
             <span>Koli Fotoğrafı (isteğe bağlı)</span>
-            <span class="carton-photo-preview" id="cartonPhotoPreview">
+            <button type="button" class="carton-photo-preview-button" id="cartonPhotoPreviewButton" data-open-photo-source="carton" aria-label="Koli fotoğrafı seç">
+              <span class="carton-photo-preview" id="cartonPhotoPreview">
               <span class="photo-placeholder" aria-hidden="true">＋</span>
-            </span>
-            <input id="cartonPhotoFile" type="file" accept="image/*" capture="environment" />
-          </label>
+              </span>
+            </button>
+            <input id="cartonPhotoFile" type="file" accept="image/*" />
+          </div>
         </div>
 
         <datalist id="colorSuggestions"></datalist>
@@ -207,6 +209,20 @@
         <button class="icon-button" type="button" id="closePhotoDialog" aria-label="Kapat">×</button>
       </div>
       <img id="photoDialogImage" src="" alt="Ürün fotoğrafı" />
+    </dialog>
+
+    <dialog id="photoSourceDialog">
+      <div class="photo-source-heading">
+        <div>
+          <p class="eyebrow">Fotoğraf Ekle</p>
+          <h2>Nasıl eklemek istiyorsunuz?</h2>
+        </div>
+        <button class="icon-button" type="button" id="closePhotoSource" aria-label="Kapat">×</button>
+      </div>
+      <div class="photo-source-actions">
+        <button class="source-button" type="button" id="chooseCamera">📷 <span>Kamera</span></button>
+        <button class="source-button" type="button" id="chooseGallery">🖼 <span>Galeriden Seç</span></button>
+      </div>
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>

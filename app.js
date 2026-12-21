@@ -6,6 +6,7 @@ const SOLD_STORAGE_KEY = "dolap-stok-sold-v1";
 let cartons = loadCartons();
 let sales = loadMemory(SOLD_STORAGE_KEY);
 let editingId = null;
+let pendingPhotoInput = null;
 
 const $ = (selector) => document.querySelector(selector);
 const refs = {
@@ -25,6 +26,7 @@ const refs = {
   itemRows: $("#itemRows"),
   dialogTitle: $("#dialogTitle"),
   photoDialog: $("#photoDialog"),
+  photoSourceDialog: $("#photoSourceDialog"),
   photoDialogImage: $("#photoDialogImage"),
   photoDialogTitle: $("#photoDialogTitle"),
   toast: $("#toast")
@@ -399,13 +401,13 @@ function addItemRow(item = {}) {
     <label>Adet
       <input class="item-quantity" type="number" min="1" max="9999" value="${Number(item.quantity) || 1}" />
     </label>
-    <label class="photo-picker" title="Telefon kamerasını veya galeriyi aç">
+    <div class="photo-picker">
       <span>Fotoğraf</span>
-      <span class="photo-preview">
+      <button type="button" class="photo-preview open-item-photo-source" aria-label="Ürün fotoğrafı seç">
         ${item.photo ? `<img src="${escapeHtml(item.photo)}" alt="Ürün fotoğrafı" />` : `<span class="photo-placeholder" aria-hidden="true">＋</span>`}
-      </span>
-      <input class="item-photo-file" type="file" accept="image/*" capture="environment" />
-    </label>
+      </button>
+      <input class="item-photo-file" type="file" accept="image/*" />
+    </div>
     <div class="item-row-actions">
       ${isExisting ? `<button class="icon-button edit-item" type="button" aria-label="Ürünü düzelt" title="Ürünü düzelt">✎</button>` : ""}
       <button class="icon-button danger remove-item" type="button" aria-label="Ürünü kaldır" title="Ürünü kaldır">×</button>
@@ -618,6 +620,7 @@ document.addEventListener("click", (event) => {
   const cartonPhotoButton = event.target.closest("[data-carton-photo]");
   const restoreButton = event.target.closest("[data-restore-sale]");
   const detailPhotoButton = event.target.closest("[data-detail-photo]");
+  const photoSourceButton = event.target.closest("[data-open-photo-source], .open-item-photo-source");
   if (editButton) openCartonDialog(editButton.dataset.edit);
   if (deleteButton) deleteCarton(deleteButton.dataset.delete);
   if (openButton) {
@@ -634,6 +637,14 @@ document.addEventListener("click", (event) => {
   }
   if (detailPhotoButton) {
     openCartonPhotoDialog(detailPhotoButton.dataset.detailPhoto);
+  }
+  if (photoSourceButton) {
+    if (photoSourceButton.dataset.openPhotoSource === "carton") {
+      pendingPhotoInput = $("#cartonPhotoFile");
+    } else {
+      pendingPhotoInput = photoSourceButton.closest(".photo-picker")?.querySelector(".item-photo-file");
+    }
+    if (pendingPhotoInput) refs.photoSourceDialog.showModal();
   }
   if (sellCheckbox && sellCheckbox.checked) {
     markSold(sellCheckbox.dataset.sellCarton, Number(sellCheckbox.dataset.sellIndex), sellCheckbox);
@@ -672,6 +683,19 @@ document.addEventListener("pointerdown", (event) => {
 $("#openBackup").addEventListener("click", () => refs.backupDialog.showModal());
 $("#closeBackup").addEventListener("click", () => refs.backupDialog.close());
 $("#closePhotoDialog").addEventListener("click", () => refs.photoDialog.close());
+$("#closePhotoSource").addEventListener("click", () => refs.photoSourceDialog.close());
+$("#chooseCamera").addEventListener("click", () => {
+  if (!pendingPhotoInput) return;
+  pendingPhotoInput.setAttribute("capture", "environment");
+  pendingPhotoInput.click();
+  refs.photoSourceDialog.close();
+});
+$("#chooseGallery").addEventListener("click", () => {
+  if (!pendingPhotoInput) return;
+  pendingPhotoInput.removeAttribute("capture");
+  pendingPhotoInput.click();
+  refs.photoSourceDialog.close();
+});
 $("#closeCartonDetail").addEventListener("click", () => refs.cartonDetailDialog.close());
 $("#editCartonDetail").addEventListener("click", () => {
   const cartonId = refs.cartonDetailDialog.dataset.cartonId;
