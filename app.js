@@ -165,13 +165,14 @@ function renderDashboard() {
   }
 
   refs.recentCartons.innerHTML = recent.map((carton) => `
-    <button class="carton-summary" type="button" data-open-carton="${escapeHtml(carton.id)}" style="width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;text-align:left;">
+    <div class="carton-summary dashboard-carton">
       <span class="carton-number">${escapeHtml(carton.code.slice(0, 2).toUpperCase())}</span>
       <span class="carton-name"><strong>${escapeHtml(carton.code)}</strong><span>${getItemCount(carton)} adet ürün</span></span>
       <span class="carton-meta"><strong>Konum</strong>${escapeHtml(carton.location || "Belirtilmedi")}</span>
       <span class="carton-meta"><strong>Güncelleme</strong>${escapeHtml(formatDate(carton.updatedAt))}</span>
-      <span style="color:var(--blue);text-align:right;">Aç →</span>
-    </button>
+      <button class="text-button dashboard-open" type="button" data-open-carton="${escapeHtml(carton.id)}">Aç →</button>
+      <button class="icon-button danger" type="button" data-dashboard-delete="${escapeHtml(carton.id)}" aria-label="${escapeHtml(carton.code)} kolisini sil" title="Koliyi sil">×</button>
+    </div>
   `).join("");
 }
 
@@ -576,6 +577,7 @@ function deleteCarton(cartonId) {
   const carton = cartons.find((entry) => entry.id === cartonId);
   if (!carton) return;
   if (!confirm(`${carton.code} kolisini silmek istediğinize emin misiniz?`)) return;
+  if (!confirm(`Son onay: ${carton.code} kolisi ve içindeki tüm ürünler kalıcı olarak silinecek. Devam edilsin mi?`)) return;
   cartons = cartons.filter((entry) => entry.id !== cartonId);
   saveCartons();
   renderDashboard();
@@ -614,6 +616,7 @@ $("#clearFilters").addEventListener("click", () => {
 document.addEventListener("click", (event) => {
   const editButton = event.target.closest("[data-edit]");
   const deleteButton = event.target.closest("[data-delete]");
+  const dashboardDeleteButton = event.target.closest("[data-dashboard-delete]");
   const openButton = event.target.closest("[data-open-carton]");
   const sellCheckbox = event.target.closest("[data-sell-carton]");
   const photoButton = event.target.closest("[data-photo-carton]");
@@ -623,6 +626,7 @@ document.addEventListener("click", (event) => {
   const photoSourceButton = event.target.closest("[data-open-photo-source], .open-item-photo-source");
   if (editButton) openCartonDialog(editButton.dataset.edit);
   if (deleteButton) deleteCarton(deleteButton.dataset.delete);
+  if (dashboardDeleteButton) deleteCarton(dashboardDeleteButton.dataset.dashboardDelete);
   if (openButton) {
     openCartonDetailDialog(openButton.dataset.openCarton);
   }
